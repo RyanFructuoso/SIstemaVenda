@@ -6,6 +6,7 @@ using SistemaVenda.model;
 using SistemaVenda.View;
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Diagnostics;
 using System.Numerics;
 using System.Text;
@@ -208,13 +209,97 @@ namespace SistemaVenda.controle
             });
         }
 
+        private void rankProdutos(IContainer conteudo, List<Venda> listaDeVendas)
+        {
+            var produtos = listaDeVendas.SelectMany(venda =>
+                venda.itens.Select(item => new
+                {
+                    venda = venda,
+                    item = item
+                })
+            ).GroupBy(registro => new
+            {
+                registro.item.cod_produto,
+                registro.item.nomeProduto,
+                registro.item.marcaProduto
+            }).Select(grupo => new
+            {
+                codigo = grupo.Key.cod_produto,
+                nome = grupo.Key.nomeProduto,
+                marca = grupo.Key.marcaProduto,
+                quantidade = grupo.Sum(i => i.item.quantidade),
+                quantidadeVendas = grupo.Select(v => v.venda.cod_venda).Distinct().Count(),
+                total = grupo.Sum(v => v.item.subTotal)
+            }).OrderByDescending(produto => produto.total).ToList();
+
+
+
+            conteudo.Column(coluna => {
+                coluna.Item()
+                .PaddingTop(15)
+                .Background(Colors.BlueGrey.Darken1)
+                .Border(0.5f, Colors.BlueGrey.Darken2)
+                .Padding(8)
+                .DefaultTextStyle(e => e.FontColor(Colors.White))
+                .Text("RANKING DOS PRODUTOS");
+
+                coluna.Spacing(10);
+
+                coluna.Item().Table(tabela => {
+                    tabela.ColumnsDefinition(coluna =>
+                    {
+                        coluna.ConstantColumn(30);
+                        coluna.ConstantColumn(40);
+                        coluna.RelativeColumn(2);
+                        coluna.RelativeColumn(2);
+                        coluna.ConstantColumn(40);
+                        coluna.ConstantColumn(40);
+                        coluna.RelativeColumn();
+                    });
+                    tabela.Header(cabecalho =>
+                    {
+                        cabecalho.Cell().Background(Colors.Grey.Lighten1).BorderBottom(0.5f).Text("#");
+                        cabecalho.Cell().Background(Colors.Grey.Lighten1).BorderBottom(0.5f).Text("Cod");
+                        cabecalho.Cell().Background(Colors.Grey.Lighten1).BorderBottom(0.5f).Text("Nome");
+                        cabecalho.Cell().Background(Colors.Grey.Lighten1).BorderBottom(0.5f).Text("Marca");
+                        cabecalho.Cell().Background(Colors.Grey.Lighten1).BorderBottom(0.5f).Text("QTD");
+                        cabecalho.Cell().Background(Colors.Grey.Lighten1).BorderBottom(0.5f).Text("Vendas");
+                        cabecalho.Cell().Background(Colors.Grey.Lighten1).BorderBottom(0.5f).Text("Total").AlignRight();
+                    });
+                    int pos = 1;
+                    foreach (var produto in produtos)
+                    {
+                        tabela.Cell().Text($"{pos}º");
+                        tabela.Cell().Text($"{produto.codigo}");
+                        tabela.Cell().Text($"{produto.nome}");
+                        tabela.Cell().Text($"{produto.marca}");
+                        tabela.Cell().Text($"{produto.quantidade}");
+                        tabela.Cell().Text($"{produto.quantidadeVendas}");
+                        tabela.Cell().Text($"{produto.total:C2}").AlignRight();
+                        pos++;
+                    }
+                });
+
+
+            });
+        }
+
+
+
         private void demonstrativo(IContainer conteudo, List<Venda> listaDeVendas)
         {
             decimal totalVendido = listaDeVendas.Sum(venda => venda.total);
+            decimal taxa = 0.04m;
+            decimal imposto = (totalVendido * taxa);
+
+            // CMV
+            decimal custoMercadoriaVendida = 0.24m;
+            decimal custoMercadoria = custoMercadoriaVendida * totalVendido - totalVendido;
 
             conteudo.Column(coluna =>
             {
                 coluna.Item()
+                .PaddingTop(15)
                 .Background(Colors.BlueGrey.Darken1)
                 .Border(0.5f, Colors.BlueGrey.Darken2)
                 .Padding(8)
@@ -226,6 +311,22 @@ namespace SistemaVenda.controle
                     linha.RelativeItem().Text($"Faturamento").FontSize(16);
                     linha.RelativeItem().Text($"{totalVendido:C2}").AlignRight().FontSize(16);
                 });
+                coluna.Item().Row(linha => {
+                    linha.RelativeItem().Text($"Imposto {taxa * 100}%").FontSize(16);
+                    linha.RelativeItem().Text($"{imposto:C2}").AlignRight().FontSize(16);
+                });
+                coluna.Item().Row(linha => {
+                    linha.RelativeItem().Text($"Receita Liquida").FontSize(16).Bold();
+                    linha.RelativeItem().Text($"{totalVendido - imposto:C2}").AlignRight().FontSize(16).Bold();
+                });
+                coluna.Item().Row(linha => {
+                    linha.RelativeItem().Text($"Custo de Mercadoria Vendida").FontSize(16);
+                    linha.RelativeItem().Text($"{custoMercadoria:C2}").AlignRight().FontSize(16);
+                });
+                coluna.Item().Row(linha => {
+                    linha.RelativeItem().Text($"Lucro Bruto").FontSize(16).Bold();
+                    linha.RelativeItem().Text($"{(totalVendido - imposto) + custoMercadoria:C2}").AlignRight().FontSize(16).Bold();
+                });
             });
         }
 
@@ -233,7 +334,7 @@ namespace SistemaVenda.controle
         public Document gerarRelatorioMensal(List<Venda> listaDeVendas)
         {
             DateTime data = DateTime.Now;
-
+            int quantidadeDeVendas = listaDeVendas.Count();
             DateTime dataInicial = listaDeVendas.Min(venda => venda.data);
             DateTime dataFinal = listaDeVendas.Max(venda => venda.data);
 
@@ -254,13 +355,23 @@ namespace SistemaVenda.controle
                         coluna.Item().LineHorizontal(1f);
                     });
 
+                    
+
                     pagina.Content().Column(coluna =>
                     {
+                        if (quantidadeDeVendas < 1)
+                        {
+                            coluna.Item().Text("Não ha registro de vendas!!!");
+                            return;
+                        }
                         // Resumo
                         coluna.Item().Element(conteudo => resumo(conteudo, listaDeVendas));
 
                         // Ranking funcionários
                         coluna.Item().Element(conteudo => rankFuncionario(conteudo, listaDeVendas));
+
+                        // Ranking Produtos
+                        coluna.Item().Element(conteudo => rankProdutos(conteudo, listaDeVendas));
 
                         // Demonstrativo
                         coluna.Item().Element(conteudo => demonstrativo(conteudo, listaDeVendas));

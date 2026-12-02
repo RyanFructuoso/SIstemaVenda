@@ -86,7 +86,7 @@ namespace SistemaVenda.View
             FuncionarioControle controller = new FuncionarioControle();
             bool resp = controller.criarFuncionario(funcionario);
 
-            if (resp)
+            if (nome !is null || telefone! is null || rua! is null || numero! is null || cep! is null || complemento! is null || usuario! is null || senha! is null)
             {
                 MessageBox.Show("Funcionário cadastrado com sucesso",
                     "Cadastro funcionário",

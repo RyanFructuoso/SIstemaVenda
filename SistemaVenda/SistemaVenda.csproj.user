@@ -4,6 +4,9 @@
     <_LastSelectedProfileId>C:\Users\ryan.cfsilva\source\repos\SIstemaVenda\SistemaVenda\Properties\PublishProfiles\FolderProfile.pubxml</_LastSelectedProfileId>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Update="formulario\frmRelatorio.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="formulario\frmCadastroFuncionario.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -16,7 +19,7 @@
     <Compile Update="formulario\frmLogin.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="formulario\frmPrimary.cs">
+    <Compile Update="formulario\frmPrincipal.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="formulario\frmUsuário.cs">

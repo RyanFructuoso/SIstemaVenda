@@ -33,6 +33,7 @@
             btnCadProduto = new Button();
             btnCadFuncionario = new Button();
             panel2 = new Panel();
+            btnRelatorio = new Button();
             btnCadVenda = new Button();
             btnDadosUsuario = new Button();
             btnSair = new Button();
@@ -82,6 +83,7 @@
             // panel2
             // 
             panel2.BackColor = SystemColors.HotTrack;
+            panel2.Controls.Add(btnRelatorio);
             panel2.Controls.Add(btnCadVenda);
             panel2.Controls.Add(btnDadosUsuario);
             panel2.Controls.Add(btnSair);
@@ -93,6 +95,18 @@
             panel2.Name = "panel2";
             panel2.Size = new Size(237, 685);
             panel2.TabIndex = 4;
+            // 
+            // btnRelatorio
+            // 
+            btnRelatorio.Image = (Image)resources.GetObject("btnRelatorio.Image");
+            btnRelatorio.ImageAlign = ContentAlignment.MiddleLeft;
+            btnRelatorio.Location = new Point(23, 431);
+            btnRelatorio.Name = "btnRelatorio";
+            btnRelatorio.Size = new Size(158, 53);
+            btnRelatorio.TabIndex = 6;
+            btnRelatorio.Text = "Relatório";
+            btnRelatorio.UseVisualStyleBackColor = true;
+            btnRelatorio.Click += btnRelatorio_Click;
             // 
             // btnCadVenda
             // 
@@ -194,5 +208,6 @@
         private Button btnDadosUsuario;
         private Button btnCadVenda;
         private Label lblTitulo;
+        private Button btnRelatorio;
     }
 }

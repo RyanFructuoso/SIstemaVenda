@@ -16,7 +16,7 @@ internal static class Program
 
         ApplicationConfiguration.Initialize();
         //Application.Run(new frmCadastroProduto());
-        Relatorio relatorio = new Relatorio();
+        //Relatorio relatorio = new Relatorio();
         //List<Item> itens = new List<Item>();
         //itens.Add(
         //    new Item
@@ -28,12 +28,12 @@ internal static class Program
         //);
         //var documento = relatorio.gerarNota(itens);
         //relatorio.salvarPdf(documento);
-        VendaControle vendaControle = new VendaControle();
-        List<Venda> lista = vendaControle.listarVendaMes(11, 2026);
-        var documento = relatorio.gerarRelatorioMensal(lista);
-        relatorio.salvarPdf(documento);
+        //VendaControle vendaControle = new VendaControle();
+        //List<Venda> lista = vendaControle.listarVendaMes(11, 2026);
+        //var documento = relatorio.gerarRelatorioMensal(lista);
+        //relatorio.salvarPdf(documento);
 
-        while (false)
+        while (true)
         {
             using (frmLogin login = new frmLogin())
             {

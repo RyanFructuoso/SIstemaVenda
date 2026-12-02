@@ -1,13 +1,13 @@
-﻿using System;
+﻿using SistemaVenda.Controller;
+using SistemaVenda.formulario;
+using SistemaVenda.model;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
-
-using SistemaVenda.Controller;
-using SistemaVenda.model;
 
 namespace SistemaVenda.View
 {
@@ -30,6 +30,7 @@ namespace SistemaVenda.View
             if (!adm)
             {
                 this.btnCadFuncionario.Visible = false;
+                this.btnRelatorio.Visible = false;
             }
 
         }
@@ -80,6 +81,12 @@ namespace SistemaVenda.View
         private void button1_Click(object sender, EventArgs e)
         {
             frmCadastroVenda frm = new frmCadastroVenda();
+            exibirFormulario(frm);
+        }
+
+        private void btnRelatorio_Click(object sender, EventArgs e)
+        {
+            frmRelatorio frm = new frmRelatorio();
             exibirFormulario(frm);
         }
     }
